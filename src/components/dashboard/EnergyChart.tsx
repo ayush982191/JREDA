@@ -8,6 +8,7 @@ import {
   YAxis,
 } from "recharts";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useLanguage } from "@/context/LanguageContext";
 
 const data = [
   { month: "Jan", generation: 245, target: 220 },
@@ -25,19 +26,20 @@ const data = [
 ];
 
 export function EnergyChart() {
+  const { t } = useLanguage();
   return (
     <Card className="col-span-2 overflow-hidden">
       <CardHeader className="pb-2">
         <div className="flex items-center justify-between">
-          <CardTitle className="text-lg font-semibold">Energy Generation (MWh)</CardTitle>
+          <CardTitle className="text-lg font-semibold">{t("energyGeneration")} ({t("mwh")})</CardTitle>
           <div className="flex items-center gap-4 text-sm">
             <div className="flex items-center gap-2">
               <div className="w-3 h-3 rounded-full bg-primary" />
-              <span className="text-muted-foreground">Actual</span>
+              <span className="text-muted-foreground">{t("actual")}</span>
             </div>
             <div className="flex items-center gap-2">
               <div className="w-3 h-3 rounded-full bg-accent" />
-              <span className="text-muted-foreground">Target</span>
+              <span className="text-muted-foreground">{t("target")}</span>
             </div>
           </div>
         </div>

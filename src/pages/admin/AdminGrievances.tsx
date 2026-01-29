@@ -53,7 +53,7 @@ import {
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
-const districts = ["Ranchi", "Dhanbad", "Bokaro", "Jamshedpur", "Hazaribagh", "Giridih", "Deoghar", "Dumka"];
+const districts = ["ranchi", "dhanbad", "bokaro", "jamshedpur", "hazaribagh", "giridih", "deoghar", "dumka"];
 
 const AdminGrievances = () => {
   const { user } = useAuth();
@@ -144,8 +144,8 @@ const AdminGrievances = () => {
   const handleStatusChange = (ticketId: string, newStatus: TicketStatus) => {
     updateTicketStatus(ticketId, newStatus);
     toast({
-      title: "Status Updated",
-      description: `Ticket ${ticketId} status changed to ${newStatus}`,
+      title: t("statusUpdated"),
+      description: `${t("statusChangedTo")} ${t(newStatus === "in_progress" ? "inProgress" : newStatus)}`,
     });
   };
 
@@ -216,7 +216,7 @@ const AdminGrievances = () => {
               <DialogHeader>
                 <DialogTitle>{t("createTicket")}</DialogTitle>
                 <DialogDescription>
-                  Fill in the details to create a new support ticket
+                  {t("fillDetails")}
                 </DialogDescription>
               </DialogHeader>
               <form onSubmit={handleSubmit} className="space-y-4">
@@ -258,7 +258,7 @@ const AdminGrievances = () => {
                       </SelectTrigger>
                       <SelectContent>
                         {districts.map((d) => (
-                          <SelectItem key={d} value={d}>{d}</SelectItem>
+                          <SelectItem key={d} value={d}>{t(d)}</SelectItem>
                         ))}
                       </SelectContent>
                     </Select>
@@ -476,7 +476,7 @@ const AdminGrievances = () => {
                     <TableCell className="font-mono text-sm">{ticket.id}</TableCell>
                     <TableCell>{ticket.userName}</TableCell>
                     <TableCell className="max-w-xs truncate">{ticket.issueDescription.slice(0, 40)}...</TableCell>
-                    <TableCell>{ticket.district}</TableCell>
+                    <TableCell>{t(ticket.district.toLowerCase())}</TableCell>
                     <TableCell>{getPriorityBadge(ticket.priority)}</TableCell>
                     <TableCell>{getStatusBadge(ticket.status)}</TableCell>
                     <TableCell>{ticket.dueDate}</TableCell>
@@ -490,19 +490,19 @@ const AdminGrievances = () => {
                         <DropdownMenuContent align="end">
                           <DropdownMenuItem onClick={() => { setSelectedTicket(ticket); setIsViewOpen(true); }}>
                             <Eye className="w-4 h-4 mr-2" />
-                            View Details
+                            {t("viewDetails")}
                           </DropdownMenuItem>
                           <DropdownMenuItem onClick={() => handleStatusChange(ticket.id, "in_progress")}>
                             <AlertCircle className="w-4 h-4 mr-2" />
-                            Mark In Progress
+                            {t("markInProgress")}
                           </DropdownMenuItem>
                           <DropdownMenuItem onClick={() => handleStatusChange(ticket.id, "resolved")}>
                             <CheckCircle className="w-4 h-4 mr-2" />
-                            {t("resolve")}
+                            {t("markResolved")}
                           </DropdownMenuItem>
                           <DropdownMenuItem onClick={() => handleStatusChange(ticket.id, "closed")}>
                             <XCircle className="w-4 h-4 mr-2" />
-                            {t("close")}
+                            {t("markClosed")}
                           </DropdownMenuItem>
                         </DropdownMenuContent>
                       </DropdownMenu>

@@ -37,6 +37,9 @@ import {
 } from "lucide-react";
 import { useScada, ScadaType } from "@/context/ScadaContext";
 import { toast } from "@/hooks/use-toast";
+import jsPDF from "jspdf";
+import autoTable from "jspdf-autotable";
+import * as XLSX from "xlsx";
 
 const typeLabels: Record<ScadaType, string> = {
   solar_pump: "Solar Pump",
@@ -57,10 +60,93 @@ const Reports = () => {
     return true;
   });
 
-  const handleExport = (format: "pdf" | "excel") => {
+  const handleExportPDF = () => {
+    const doc = new jsPDF();
+    
+    // Add title
+    doc.setFontSize(18);
+    doc.text("JREDA SCADA Device Report", 14, 22);
+    doc.setFontSize(11);
+    doc.setTextColor(100);
+    doc.text(`Generated on: ${new Date().toLocaleDateString()}`, 14, 30);
+    
+    // Add summary
+    doc.setTextColor(0);
+    doc.text(`Total Devices: ${filteredDevices.length}`, 14, 40);
+    doc.text(`Total Capacity: ${totalCapacity.toFixed(1)} kW`, 14, 48);
+    doc.text(`Total Energy: ${(totalEnergy / 1000).toFixed(1)} MWh`, 14, 56);
+    doc.text(`Online Rate: ${((onlineCount / filteredDevices.length) * 100 || 0).toFixed(0)}%`, 14, 64);
+    
+    // Add table
+    const tableData = filteredDevices.map((device) => [
+      device.id,
+      device.name,
+      typeLabels[device.type],
+      device.district,
+      `${device.capacity} kW`,
+      `${device.todayEnergy.toFixed(2)} kWh`,
+      `${(device.totalEnergy / 1000).toFixed(2)} MWh`,
+      device.status,
+    ]);
+    
+    autoTable(doc, {
+      head: [["ID", "Name", "Type", "District", "Capacity", "Today Energy", "Total Energy", "Status"]],
+      body: tableData,
+      startY: 75,
+      styles: { fontSize: 8 },
+      headStyles: { fillColor: [22, 160, 133] },
+    });
+    
+    // Save PDF
+    doc.save(`jreda-report-${new Date().toISOString().split("T")[0]}.pdf`);
+    
     toast({
-      title: `Exporting as ${format.toUpperCase()}`,
-      description: "Your report is being generated...",
+      title: "PDF Exported",
+      description: "Your report has been downloaded as PDF.",
+    });
+  };
+
+  const handleExportExcel = () => {
+    // Prepare data for Excel
+    const reportData = filteredDevices.map((device) => ({
+      "Device ID": device.id,
+      "Name": device.name,
+      "Type": typeLabels[device.type],
+      "District": device.district,
+      "Capacity (kW)": device.capacity,
+      "Today Energy (kWh)": device.todayEnergy.toFixed(2),
+      "Total Energy (MWh)": (device.totalEnergy / 1000).toFixed(2),
+      "Status": device.status,
+      "Beneficiary": device.beneficiaryName,
+      "Last Updated": new Date(device.lastUpdated).toLocaleString(),
+    }));
+    
+    // Create workbook and worksheet
+    const wb = XLSX.utils.book_new();
+    const ws = XLSX.utils.json_to_sheet(reportData);
+    
+    // Add worksheet to workbook
+    XLSX.utils.book_append_sheet(wb, ws, "Device Report");
+    
+    // Add summary sheet
+    const summaryData = [
+      { "Metric": "Total Devices", "Value": filteredDevices.length },
+      { "Metric": "Total Capacity (kW)", "Value": totalCapacity.toFixed(1) },
+      { "Metric": "Total Energy (MWh)", "Value": (totalEnergy / 1000).toFixed(1) },
+      { "Metric": "Online Devices", "Value": onlineCount },
+      { "Metric": "Offline Devices", "Value": filteredDevices.length - onlineCount },
+      { "Metric": "Online Rate", "Value": `${((onlineCount / filteredDevices.length) * 100 || 0).toFixed(0)}%` },
+      { "Metric": "Report Date", "Value": new Date().toLocaleString() },
+    ];
+    const wsSummary = XLSX.utils.json_to_sheet(summaryData);
+    XLSX.utils.book_append_sheet(wb, wsSummary, "Summary");
+    
+    // Save Excel file
+    XLSX.writeFile(wb, `jreda-report-${new Date().toISOString().split("T")[0]}.xlsx`);
+    
+    toast({
+      title: "Excel Exported",
+      description: "Your report has been downloaded as Excel.",
     });
   };
 
@@ -89,11 +175,11 @@ const Reports = () => {
             </p>
           </div>
           <div className="flex items-center gap-2">
-            <Button variant="outline" className="gap-2" onClick={() => handleExport("pdf")}>
+            <Button variant="outline" className="gap-2" onClick={handleExportPDF}>
               <FilePdf className="w-4 h-4" />
               Export PDF
             </Button>
-            <Button variant="outline" className="gap-2" onClick={() => handleExport("excel")}>
+            <Button variant="outline" className="gap-2" onClick={handleExportExcel}>
               <FileSpreadsheet className="w-4 h-4" />
               Export Excel
             </Button>

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
+import { useLanguage } from "@/context/LanguageContext";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -143,6 +144,7 @@ const accessLevelColors: Record<string, string> = {
 };
 
 const UserManagement = () => {
+  const { t } = useLanguage();
   const [searchQuery, setSearchQuery] = useState("");
 
   const filteredUsers = users.filter(
@@ -158,14 +160,14 @@ const UserManagement = () => {
       <div className="mb-6">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-bold text-foreground">User & Role Management</h1>
+            <h1 className="text-3xl font-bold text-foreground">{t("userRoleManagement")}</h1>
             <p className="text-muted-foreground mt-1">
-              Hierarchical access control for organizations, users, and permissions
+              {t("hierarchicalAccess")}
             </p>
           </div>
           <Button className="gap-2">
             <UserPlus className="w-4 h-4" />
-            Add New User
+            {t("addNewUser")}
           </Button>
         </div>
       </div>
@@ -179,7 +181,7 @@ const UserManagement = () => {
             </div>
             <div>
               <p className="text-2xl font-bold">{organizations.length}</p>
-              <p className="text-sm text-muted-foreground">Organizations</p>
+              <p className="text-sm text-muted-foreground">{t("organizations")}</p>
             </div>
           </CardContent>
         </Card>
@@ -190,7 +192,7 @@ const UserManagement = () => {
             </div>
             <div>
               <p className="text-2xl font-bold">{users.length}</p>
-              <p className="text-sm text-muted-foreground">System Users</p>
+              <p className="text-sm text-muted-foreground">{t("systemUsersCount")}</p>
             </div>
           </CardContent>
         </Card>
@@ -201,7 +203,7 @@ const UserManagement = () => {
             </div>
             <div>
               <p className="text-2xl font-bold">{roles.length}</p>
-              <p className="text-sm text-muted-foreground">User Roles</p>
+              <p className="text-sm text-muted-foreground">{t("userRoles")}</p>
             </div>
           </CardContent>
         </Card>
@@ -212,7 +214,7 @@ const UserManagement = () => {
             </div>
             <div>
               <p className="text-2xl font-bold">4,580</p>
-              <p className="text-sm text-muted-foreground">Registered Farmers</p>
+              <p className="text-sm text-muted-foreground">{t("registeredFarmers")}</p>
             </div>
           </CardContent>
         </Card>
@@ -221,10 +223,10 @@ const UserManagement = () => {
       {/* Main Content */}
       <Tabs defaultValue="users" className="space-y-6">
         <TabsList>
-          <TabsTrigger value="users">Users</TabsTrigger>
-          <TabsTrigger value="organizations">Organizations</TabsTrigger>
-          <TabsTrigger value="roles">Roles & Permissions</TabsTrigger>
-          <TabsTrigger value="access">District Access</TabsTrigger>
+          <TabsTrigger value="users">{t("users")}</TabsTrigger>
+          <TabsTrigger value="organizations">{t("organizations")}</TabsTrigger>
+          <TabsTrigger value="roles">{t("rolesPermissions")}</TabsTrigger>
+          <TabsTrigger value="access">{t("districtAccess")}</TabsTrigger>
         </TabsList>
 
         <TabsContent value="users" className="space-y-4">
@@ -235,7 +237,7 @@ const UserManagement = () => {
                 <div className="relative flex-1">
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                   <Input
-                    placeholder="Search users by name, email, or organization..."
+                    placeholder={t("searchUsers")}
                     className="pl-10"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
@@ -243,10 +245,10 @@ const UserManagement = () => {
                 </div>
                 <Select defaultValue="all">
                   <SelectTrigger className="w-48">
-                    <SelectValue placeholder="Filter by Role" />
+                    <SelectValue placeholder={t("filterByRole")} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="all">All Roles</SelectItem>
+                    <SelectItem value="all">{t("allRoles")}</SelectItem>
                     <SelectItem value="admin">Admin</SelectItem>
                     <SelectItem value="officer">State Officer</SelectItem>
                     <SelectItem value="technician">Technician</SelectItem>
@@ -259,19 +261,19 @@ const UserManagement = () => {
           {/* Users Table */}
           <Card>
             <CardHeader>
-              <CardTitle>System Users ({filteredUsers.length})</CardTitle>
+              <CardTitle>{t("systemUsers")} ({filteredUsers.length})</CardTitle>
             </CardHeader>
             <CardContent>
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>User</TableHead>
-                    <TableHead>Role</TableHead>
-                    <TableHead>Organization</TableHead>
-                    <TableHead>District Access</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead>Last Login</TableHead>
-                    <TableHead className="text-right">Actions</TableHead>
+                    <TableHead>{t("user")}</TableHead>
+                    <TableHead>{t("role")}</TableHead>
+                    <TableHead>{t("organization")}</TableHead>
+                    <TableHead>{t("districtAccess")}</TableHead>
+                    <TableHead>{t("status")}</TableHead>
+                    <TableHead>{t("lastLogin")}</TableHead>
+                    <TableHead className="text-right">{t("actions")}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -365,7 +367,7 @@ const UserManagement = () => {
         <TabsContent value="roles" className="space-y-4">
           <Card>
             <CardHeader>
-              <CardTitle>Role-Based Access Control</CardTitle>
+              <CardTitle>{t("roleBasedAccess")}</CardTitle>
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
@@ -389,7 +391,7 @@ const UserManagement = () => {
                     </div>
                     <div className="text-right">
                       <p className="text-2xl font-bold">{role.users.toLocaleString()}</p>
-                      <p className="text-xs text-muted-foreground">users</p>
+                      <p className="text-xs text-muted-foreground">{t("usersCount")}</p>
                     </div>
                   </div>
                 ))}
@@ -401,25 +403,25 @@ const UserManagement = () => {
         <TabsContent value="access" className="space-y-4">
           <Card>
             <CardHeader>
-              <CardTitle>District-Level Access Configuration</CardTitle>
+              <CardTitle>{t("districtLevelAccess")}</CardTitle>
             </CardHeader>
             <CardContent>
               <p className="text-muted-foreground mb-6">
-                Configure which districts each organization and user can access. Component-B access is managed at the district level.
+                {t("districtAccessDescription")}
               </p>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {["Ranchi", "Hazaribagh", "Dhanbad", "Bokaro", "Giridih", "Deoghar", "Jamshedpur", "Dumka"].map((district) => (
-                  <div key={district} className="p-4 rounded-xl border border-border flex items-center justify-between">
+                {["ranchi", "hazaribagh", "dhanbad", "bokaro", "giridih", "deoghar", "jamshedpur", "dumka"].map((key) => (
+                  <div key={key} className="p-4 rounded-xl border border-border flex items-center justify-between">
                     <div className="flex items-center gap-3">
                       <MapPin className="w-5 h-5 text-primary" />
                       <div>
-                        <p className="font-medium">{district}</p>
+                        <p className="font-medium">{t(key)}</p>
                         <p className="text-xs text-muted-foreground">3 organizations, 12 users</p>
                       </div>
                     </div>
                     <Button variant="outline" size="sm">
                       <Key className="w-3 h-3 mr-1" />
-                      Configure
+                      {t("configure")}
                     </Button>
                   </div>
                 ))}

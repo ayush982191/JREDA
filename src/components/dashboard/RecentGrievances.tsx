@@ -1,11 +1,14 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { MessageSquare, Clock, MapPin } from "lucide-react";
+import { useLanguage } from "@/context/LanguageContext";
 
 const grievances = [
   {
     id: "GRV-2024-1234",
+    titleKey: "solarPumpNotFunctioning",
     title: "Solar pump not functioning",
+    locationKey: "ranchi",
     location: "Ranchi, Block A",
     status: "pending",
     priority: "high",
@@ -14,7 +17,9 @@ const grievances = [
   },
   {
     id: "GRV-2024-1235",
+    titleKey: "lowWaterOutput",
     title: "Low water output",
+    locationKey: "hazaribagh",
     location: "Hazaribagh, Block C",
     status: "in-progress",
     priority: "medium",
@@ -23,7 +28,9 @@ const grievances = [
   },
   {
     id: "GRV-2024-1236",
+    titleKey: "controllerDisplayIssue",
     title: "Controller display issue",
+    locationKey: "dhanbad",
     location: "Dhanbad, Block B",
     status: "resolved",
     priority: "low",
@@ -32,7 +39,9 @@ const grievances = [
   },
   {
     id: "GRV-2024-1237",
+    titleKey: "inverterOverheating",
     title: "Inverter overheating",
+    locationKey: "bokaro",
     location: "Bokaro, Block D",
     status: "pending",
     priority: "high",
@@ -54,16 +63,17 @@ const priorityColors = {
 };
 
 export function RecentGrievances() {
+  const { t } = useLanguage();
   return (
     <Card>
       <CardHeader className="pb-3">
         <div className="flex items-center justify-between">
           <CardTitle className="text-lg font-semibold flex items-center gap-2">
             <MessageSquare className="w-5 h-5 text-primary" />
-            Recent Grievances
+            {t("recentGrievances")}
           </CardTitle>
           <Badge variant="outline" className="bg-secondary">
-            {grievances.filter((g) => g.status === "pending").length} Pending
+            {grievances.filter((g) => g.status === "pending").length} {t("pending")}
           </Badge>
         </div>
       </CardHeader>
@@ -79,16 +89,16 @@ export function RecentGrievances() {
                   {grievance.id}
                 </span>
                 <Badge className={priorityColors[grievance.priority as keyof typeof priorityColors]} variant="secondary">
-                  {grievance.priority}
+                  {t(grievance.priority)}
                 </Badge>
               </div>
               <h4 className="font-medium truncate group-hover:text-primary transition-colors">
-                {grievance.title}
+                {t(grievance.titleKey)}
               </h4>
               <div className="flex items-center gap-3 mt-2 text-sm text-muted-foreground">
                 <span className="flex items-center gap-1">
                   <MapPin className="w-3 h-3" />
-                  {grievance.location}
+                  {grievance.location.replace(/Ranchi|Hazaribagh|Dhanbad|Bokaro|Giridih|Deoghar|Jamshedpur|Dumka/, (match) => t(match.toLowerCase()))}
                 </span>
                 <span className="flex items-center gap-1">
                   <Clock className="w-3 h-3" />
@@ -100,7 +110,7 @@ export function RecentGrievances() {
               variant="outline"
               className={statusColors[grievance.status as keyof typeof statusColors]}
             >
-              {grievance.status}
+              {t(grievance.status === "in-progress" ? "inProgress" : grievance.status)}
             </Badge>
           </div>
         ))}

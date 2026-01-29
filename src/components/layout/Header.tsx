@@ -10,12 +10,14 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Badge } from "@/components/ui/badge";
+import { useLanguage } from "@/context/LanguageContext";
 
 interface HeaderProps {
   sidebarCollapsed?: boolean;
 }
 
 export function Header({ sidebarCollapsed }: HeaderProps) {
+  const { t } = useLanguage();
   return (
     <header
       className={`fixed top-0 right-0 z-30 h-16 bg-card/80 backdrop-blur-xl border-b border-border transition-all duration-300 ${
@@ -27,7 +29,7 @@ export function Header({ sidebarCollapsed }: HeaderProps) {
         <div className="relative w-full max-w-md">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <Input
-            placeholder="Search pumps, grievances, locations..."
+            placeholder={t("searchPlaceholder")}
             className="pl-10 bg-secondary/50 border-0 focus-visible:ring-1 focus-visible:ring-primary/30"
           />
         </div>
@@ -37,7 +39,7 @@ export function Header({ sidebarCollapsed }: HeaderProps) {
           {/* Live Status */}
           <div className="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full bg-success/10 border border-success/20">
             <span className="w-2 h-2 bg-success rounded-full animate-pulse" />
-            <span className="text-sm font-medium text-success">System Online</span>
+            <span className="text-sm font-medium text-success">{t("systemOnline")}</span>
           </div>
 
           {/* Notifications */}
@@ -51,19 +53,19 @@ export function Header({ sidebarCollapsed }: HeaderProps) {
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-80">
-              <DropdownMenuLabel>Notifications</DropdownMenuLabel>
+              <DropdownMenuLabel>{t("notifications")}</DropdownMenuLabel>
               <DropdownMenuSeparator />
               <DropdownMenuItem className="flex flex-col items-start gap-1 cursor-pointer">
-                <span className="font-medium">New Grievance Received</span>
-                <span className="text-xs text-muted-foreground">Solar pump malfunction reported in Ranchi</span>
+                <span className="font-medium">{t("newGrievanceReceived")}</span>
+                <span className="text-xs text-muted-foreground">{t("solarPumpMalfunction")} {t("ranchi")}</span>
               </DropdownMenuItem>
               <DropdownMenuItem className="flex flex-col items-start gap-1 cursor-pointer">
-                <span className="font-medium">System Alert</span>
-                <span className="text-xs text-muted-foreground">5 pumps offline in Hazaribagh district</span>
+                <span className="font-medium">{t("systemAlert")}</span>
+                <span className="text-xs text-muted-foreground">5 {t("pumpsOffline")} {t("hazaribagh")}</span>
               </DropdownMenuItem>
               <DropdownMenuItem className="flex flex-col items-start gap-1 cursor-pointer">
-                <span className="font-medium">Daily Report Ready</span>
-                <span className="text-xs text-muted-foreground">December 30, 2024 energy generation report</span>
+                <span className="font-medium">{t("dailyReportReady")}</span>
+                <span className="text-xs text-muted-foreground">{new Date().toLocaleDateString()} {t("energyGenerationReport")}</span>
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -75,16 +77,16 @@ export function Header({ sidebarCollapsed }: HeaderProps) {
                 <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center">
                   <User className="w-4 h-4 text-primary-foreground" />
                 </div>
-                <span className="hidden md:inline font-medium">Admin User</span>
+                <span className="hidden md:inline font-medium">{t("adminUser")}</span>
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              <DropdownMenuLabel>My Account</DropdownMenuLabel>
+              <DropdownMenuLabel>{t("myAccount")}</DropdownMenuLabel>
               <DropdownMenuSeparator />
-              <DropdownMenuItem>Profile</DropdownMenuItem>
-              <DropdownMenuItem>Settings</DropdownMenuItem>
+              <DropdownMenuItem>{t("profile")}</DropdownMenuItem>
+              <DropdownMenuItem>{t("settings")}</DropdownMenuItem>
               <DropdownMenuSeparator />
-              <DropdownMenuItem>Log out</DropdownMenuItem>
+              <DropdownMenuItem>{t("logOut")}</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         </div>

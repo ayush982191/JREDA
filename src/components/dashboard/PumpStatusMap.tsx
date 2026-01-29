@@ -1,16 +1,18 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { MapPin, Zap, AlertTriangle } from "lucide-react";
+import { useLanguage } from "@/context/LanguageContext";
 
 const districts = [
-  { name: "Ranchi", pumps: 1250, online: 1180, lat: 23.35, lng: 85.33 },
-  { name: "Hazaribagh", pumps: 890, online: 845, lat: 23.99, lng: 85.36 },
-  { name: "Dhanbad", pumps: 720, online: 698, lat: 23.79, lng: 86.43 },
-  { name: "Bokaro", pumps: 650, online: 612, lat: 23.67, lng: 86.15 },
-  { name: "Giridih", pumps: 580, online: 542, lat: 24.19, lng: 86.30 },
-  { name: "Deoghar", pumps: 490, online: 478, lat: 24.49, lng: 86.70 },
+  { name: "ranchi", pumps: 1250, online: 1180, lat: 23.35, lng: 85.33 },
+  { name: "hazaribagh", pumps: 890, online: 845, lat: 23.99, lng: 85.36 },
+  { name: "dhanbad", pumps: 720, online: 698, lat: 23.79, lng: 86.43 },
+  { name: "bokaro", pumps: 650, online: 612, lat: 23.67, lng: 86.15 },
+  { name: "giridih", pumps: 580, online: 542, lat: 24.19, lng: 86.30 },
+  { name: "deoghar", pumps: 490, online: 478, lat: 24.49, lng: 86.70 },
 ];
 
 export function PumpStatusMap() {
+  const { t } = useLanguage();
   const totalPumps = districts.reduce((acc, d) => acc + d.pumps, 0);
   const totalOnline = districts.reduce((acc, d) => acc + d.online, 0);
   const uptimePercentage = ((totalOnline / totalPumps) * 100).toFixed(1);
@@ -21,11 +23,11 @@ export function PumpStatusMap() {
         <div className="flex items-center justify-between">
           <CardTitle className="text-lg font-semibold flex items-center gap-2">
             <MapPin className="w-5 h-5 text-primary" />
-            District-wise Status
+            {t("districtWiseStatus")}
           </CardTitle>
           <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-success/10 border border-success/20">
             <Zap className="w-4 h-4 text-success" />
-            <span className="text-sm font-medium text-success">{uptimePercentage}% Uptime</span>
+            <span className="text-sm font-medium text-success">{uptimePercentage}% {t("uptime")}</span>
           </div>
         </div>
       </CardHeader>
@@ -58,7 +60,7 @@ export function PumpStatusMap() {
                 <div className="w-4 h-4 rounded-full bg-primary animate-pulse" />
                 <div className="absolute inset-0 w-4 h-4 rounded-full bg-primary animate-ping opacity-30" />
                 <span className="absolute -bottom-5 left-1/2 -translate-x-1/2 text-xs font-medium whitespace-nowrap text-foreground/70">
-                  {district.name}
+                  {t(district.name)}
                 </span>
               </div>
             </div>
@@ -78,10 +80,10 @@ export function PumpStatusMap() {
               <div key={district.name} className="flex items-center justify-between p-3 rounded-lg bg-secondary/30 hover:bg-secondary/50 transition-colors">
                 <div className="flex items-center gap-3">
                   <div className="w-2 h-2 rounded-full bg-success" />
-                  <span className="font-medium">{district.name}</span>
+                  <span className="font-medium">{t(district.name)}</span>
                 </div>
                 <div className="flex items-center gap-4 text-sm">
-                  <span className="text-success font-medium">{district.online} online</span>
+                  <span className="text-success font-medium">{district.online} {t("online")}</span>
                   {offlineCount > 0 && (
                     <span className="flex items-center gap-1 text-warning">
                       <AlertTriangle className="w-3 h-3" />

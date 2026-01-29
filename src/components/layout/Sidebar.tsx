@@ -148,7 +148,7 @@ export function Sidebar() {
           ) : (
             <>
               <ChevronLeft className="w-5 h-5 mr-2" />
-              <span>Collapse</span>
+              <span>{t(collapsed ? "expand" : "collapse")}</span>
             </>
           )}
         </Button>

@@ -1,4 +1,5 @@
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
+import { useLanguage } from "@/context/LanguageContext";
 import { StatCard } from "@/components/dashboard/StatCard";
 import { EnergyChart } from "@/components/dashboard/EnergyChart";
 import { RecentGrievances } from "@/components/dashboard/RecentGrievances";
@@ -7,6 +8,7 @@ import { LiveMetrics } from "@/components/dashboard/LiveMetrics";
 import { Sun, Zap, Users, AlertTriangle, TrendingUp, Clock } from "lucide-react";
 
 const Index = () => {
+  const { t } = useLanguage();
   return (
     <DashboardLayout>
       {/* Page Header */}
@@ -14,16 +16,16 @@ const Index = () => {
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div>
             <h1 className="text-3xl font-bold text-foreground">
-              Dashboard
+              {t("dashboard")}
             </h1>
             <p className="text-muted-foreground mt-1">
-              PM-KUSUM Component-B Solar Pump Monitoring System
+              {t("pmKusum")}
             </p>
           </div>
           <div className="flex items-center gap-3 px-4 py-2 rounded-xl bg-card border border-border shadow-sm">
             <Clock className="w-4 h-4 text-muted-foreground" />
             <span className="text-sm text-muted-foreground">
-              Last updated: {new Date().toLocaleTimeString()}
+              Last updated: {new Date().toLocaleTimeString()}  
             </span>
           </div>
         </div>
@@ -33,9 +35,9 @@ const Index = () => {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
         <div className="animate-slide-in animate-slide-in-delay-1">
           <StatCard
-            title="Total Solar Pumps"
+            title={t("totalSolarPumps")}
             value="4,580"
-            change="+124 this month"
+            change={`+124 ${t("thisMonth")}`}
             changeType="positive"
             icon={Sun}
             variant="primary"
@@ -43,9 +45,9 @@ const Index = () => {
         </div>
         <div className="animate-slide-in animate-slide-in-delay-2">
           <StatCard
-            title="Energy Generated Today"
+            title={t("energyGeneratedToday")}
             value="1.82 MW"
-            change="+12% vs yesterday"
+            change={`+12% ${t("vsYesterday")}`}
             changeType="positive"
             icon={Zap}
             variant="accent"
@@ -53,9 +55,9 @@ const Index = () => {
         </div>
         <div className="animate-slide-in animate-slide-in-delay-3">
           <StatCard
-            title="Active Beneficiaries"
+            title={t("activeBeneficiaries")}
             value="4,355"
-            change="95% of installed"
+            change={`95% ${t("ofInstalled")}`}
             changeType="neutral"
             icon={Users}
             variant="success"
@@ -63,9 +65,9 @@ const Index = () => {
         </div>
         <div className="animate-slide-in animate-slide-in-delay-4">
           <StatCard
-            title="Open Grievances"
+            title={t("openGrievances")}
             value="47"
-            change="-8 from last week"
+            change={`-8 ${t("fromLastWeek")}`}
             changeType="positive"
             icon={AlertTriangle}
             variant="warning"
