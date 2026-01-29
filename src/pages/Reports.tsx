@@ -118,7 +118,7 @@ const Reports = () => {
       "Total Energy (MWh)": (device.totalEnergy / 1000).toFixed(2),
       "Status": device.status,
       "Beneficiary": device.beneficiaryName,
-      "Last Updated": new Date(device.lastUpdated).toLocaleString(),
+      "Last Updated": new Date(device.lastSync).toLocaleString(),
     }));
     
     // Create workbook and worksheet
