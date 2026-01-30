@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { useAuth } from "@/context/AuthContext";
@@ -50,9 +50,21 @@ const districts = ["Ranchi", "Dhanbad", "Bokaro", "Jamshedpur", "Hazaribagh", "G
 const UserGrievances = () => {
   const { user } = useAuth();
   const { t } = useLanguage();
-  const { tickets, addTicket, getTicketsByUser, sendEmailNotification } = useGrievance();
+  const { tickets, addTicket, getTicketsByUser, sendEmailNotification, refreshTickets } = useGrievance();
   const { toast } = useToast();
   const navigate = useNavigate();
+
+  // Refresh tickets from localStorage on mount and when window gains focus
+  useEffect(() => {
+    refreshTickets();
+    
+    const handleFocus = () => {
+      refreshTickets();
+    };
+    
+    window.addEventListener('focus', handleFocus);
+    return () => window.removeEventListener('focus', handleFocus);
+  }, []);
 
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
@@ -84,12 +96,12 @@ const UserGrievances = () => {
     return matchesSearch && matchesStatus;
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
     if (!user) return;
 
-    const newTicket = addTicket({
+    const ticketData = {
       userId: user.id,
       userName: formData.userName,
       userMobile: formData.userMobile,
@@ -102,29 +114,38 @@ const UserGrievances = () => {
       fromDate: formData.fromDate || undefined,
       contractor: formData.contractor,
       images: formData.images,
-    });
+    };
 
-    sendEmailNotification(newTicket);
+    try {
+      const newTicket = await addTicket(ticketData);
+      sendEmailNotification(newTicket);
 
-    toast({
-      title: t("ticketCreatedSuccess"),
-      description: t("emailSent"),
-    });
+      toast({
+        title: t("ticketCreatedSuccess"),
+        description: t("emailSent"),
+      });
 
-    setIsCreateOpen(false);
-    setFormData({
-      userName: user?.name || "",
-      userMobile: "",
-      userEmail: user?.email || "",
-      district: user?.district || "",
-      site: "",
-      dueDate: "",
-      issueDescription: "",
-      priority: "medium",
-      fromDate: "",
-      contractor: "NA",
-      images: [],
-    });
+      setIsCreateOpen(false);
+      setFormData({
+        userName: user?.name || "",
+        userMobile: "",
+        userEmail: user?.email || "",
+        district: user?.district || "",
+        site: "",
+        dueDate: "",
+        issueDescription: "",
+        priority: "medium",
+        fromDate: "",
+        contractor: "NA",
+        images: [],
+      });
+    } catch (error) {
+      toast({
+        title: t("ticketCreationFailed"),
+        description: t("pleaseTryAgain"),
+        variant: "destructive",
+      });
+    }
   };
 
   const getStatusIcon = (status: TicketStatus) => {

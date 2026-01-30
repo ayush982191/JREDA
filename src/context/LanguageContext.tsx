@@ -105,6 +105,7 @@ export const translations: Translations = {
   govtOfJharkhand: { en: "Govt. of Jharkhand", hi: "झारखंड सरकार" },
   solarEnergyPlatform: { en: "Solar Energy Platform", hi: "सोलर ऊर्जा प्लेटफॉर्म" },
   all: { en: "All", hi: "सभी" },
+  allDistricts: { en: "All Districts", hi: "सभी जिले" },
   active: { en: "Active", hi: "सक्रिय" },
   inactive: { en: "Inactive", hi: "निष्क्रिय" },
   online: { en: "Online", hi: "ऑनलाइन" },
@@ -165,7 +166,17 @@ export const translations: Translations = {
   markInProgress: { en: "Mark In Progress", hi: "प्रगति में चिह्नित करें" },
   markResolved: { en: "Mark Resolved", hi: "समाधान किया गया चिह्नित करें" },
   markClosed: { en: "Mark Closed", hi: "बंद किया गया चिह्नित करें" },
-  
+
+  // Districts
+  ranchi: { en: "Ranchi", hi: "रांची" },
+  dhanbad: { en: "Dhanbad", hi: "धनबाद" },
+  bokaro: { en: "Bokaro", hi: "बोकारो" },
+  jamshedpur: { en: "Jamshedpur", hi: "जमशेदपुर" },
+  hazaribagh: { en: "Hazaribagh", hi: "हजारीबाग" },
+  giridih: { en: "Giridih", hi: "गिरिडीह" },
+  deoghar: { en: "Deoghar", hi: "देवघर" },
+  dumka: { en: "Dumka", hi: "दुमका" },
+
   // User Management
   userRoleManagement: { en: "User & Role Management", hi: "उपयोगकर्ता और भूमिका प्रबंधन" },
   hierarchicalAccess: { en: "Hierarchical access control for organizations, users, and permissions", hi: "संगठनों, उपयोगकर्ताओं और अनुमतियों के लिए पदानुक्रमित पहुंच नियंत्रण" },

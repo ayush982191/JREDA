@@ -27,6 +27,7 @@ import UserGrievances from "./pages/user/UserGrievances";
 
 // Admin Pages
 import AdminGrievances from "./pages/admin/AdminGrievances";
+import SheetDBDemo from "./pages/SheetDBDemo";
 
 const queryClient = new QueryClient();
 
@@ -144,6 +145,16 @@ function AppRoutes() {
           element={
             <ProtectedRoute>
               <UserGrievances />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* SheetDB Demo Route */}
+        <Route
+          path="/sheetdb-demo"
+          element={
+            <ProtectedRoute adminOnly>
+              <SheetDBDemo />
             </ProtectedRoute>
           }
         />

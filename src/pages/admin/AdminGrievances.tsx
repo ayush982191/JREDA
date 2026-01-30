@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { useLanguage } from "@/context/LanguageContext";
 import { useGrievance, TicketStatus, Priority, Ticket } from "@/context/GrievanceContext";
@@ -50,16 +50,32 @@ import {
   MoreHorizontal,
   Eye,
   Edit,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 const districts = ["ranchi", "dhanbad", "bokaro", "jamshedpur", "hazaribagh", "giridih", "deoghar", "dumka"];
 
+const ITEMS_PER_PAGE = 10;
+
 const AdminGrievances = () => {
   const { user } = useAuth();
   const { t } = useLanguage();
-  const { tickets, addTicket, updateTicketStatus, sendEmailNotification } = useGrievance();
+  const { tickets, addTicket, updateTicketStatus, sendEmailNotification, refreshTickets } = useGrievance();
   const { toast } = useToast();
+
+  // Refresh tickets from localStorage on mount and when window gains focus
+  useEffect(() => {
+    refreshTickets();
+    
+    const handleFocus = () => {
+      refreshTickets();
+    };
+    
+    window.addEventListener('focus', handleFocus);
+    return () => window.removeEventListener('focus', handleFocus);
+  }, []);
 
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [selectedTicket, setSelectedTicket] = useState<Ticket | null>(null);
@@ -68,6 +84,7 @@ const AdminGrievances = () => {
   const [statusFilter, setStatusFilter] = useState<TicketStatus | "all">("all");
   const [districtFilter, setDistrictFilter] = useState<string>("all");
   const [priorityFilter, setPriorityFilter] = useState<Priority | "all">("all");
+  const [currentPage, setCurrentPage] = useState(1);
 
   // Form state
   const [formData, setFormData] = useState({
@@ -91,10 +108,64 @@ const AdminGrievances = () => {
       ticket.userName.toLowerCase().includes(searchTerm.toLowerCase()) ||
       ticket.site.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesStatus = statusFilter === "all" || ticket.status === statusFilter;
-    const matchesDistrict = districtFilter === "all" || ticket.district === districtFilter;
+    const matchesDistrict = districtFilter === "all" || ticket.district.toLowerCase() === districtFilter.toLowerCase();
     const matchesPriority = priorityFilter === "all" || ticket.priority === priorityFilter;
     return matchesSearch && matchesStatus && matchesDistrict && matchesPriority;
   });
+
+  // Pagination
+  const totalPages = Math.ceil(filteredTickets.length / ITEMS_PER_PAGE);
+  const paginatedTickets = filteredTickets.slice(
+    (currentPage - 1) * ITEMS_PER_PAGE,
+    currentPage * ITEMS_PER_PAGE
+  );
+
+  const goToPage = (page: number) => {
+    if (page >= 1 && page <= totalPages) {
+      setCurrentPage(page);
+    }
+  };
+
+  // Generate smart page numbers with ellipsis
+  const getPageNumbers = () => {
+    const pages: (number | string)[] = [];
+    const maxVisiblePages = 5;
+    
+    if (totalPages <= maxVisiblePages + 2) {
+      // Show all pages if total pages is small
+      for (let i = 1; i <= totalPages; i++) {
+        pages.push(i);
+      }
+    } else {
+      // Always show first page
+      pages.push(1);
+      
+      if (currentPage <= 3) {
+        // Show pages 2, 3, 4 and ellipsis
+        pages.push(2, 3, 4);
+        pages.push("...");
+      } else if (currentPage >= totalPages - 2) {
+        // Show ellipsis and last few pages
+        pages.push("...");
+        pages.push(totalPages - 3, totalPages - 2, totalPages - 1);
+      } else {
+        // Show ellipsis, current range, ellipsis
+        pages.push("...");
+        pages.push(currentPage - 1, currentPage, currentPage + 1);
+        pages.push("...");
+      }
+      
+      // Always show last page
+      pages.push(totalPages);
+    }
+    
+    return pages;
+  };
+
+  // Reset to first page when filters change
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchTerm, statusFilter, districtFilter, priorityFilter]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -427,9 +498,9 @@ const AdminGrievances = () => {
             <SelectValue placeholder={t("selectDistrict")} />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">{t("all")}</SelectItem>
+            <SelectItem value="all">{t("allDistricts")}</SelectItem>
             {districts.map((d) => (
-              <SelectItem key={d} value={d}>{d}</SelectItem>
+              <SelectItem key={d} value={d}>{t(d)}</SelectItem>
             ))}
           </SelectContent>
         </Select>
@@ -471,7 +542,7 @@ const AdminGrievances = () => {
                   </TableCell>
                 </TableRow>
               ) : (
-                filteredTickets.map((ticket) => (
+                paginatedTickets.map((ticket) => (
                   <TableRow key={ticket.id}>
                     <TableCell className="font-mono text-sm">{ticket.id}</TableCell>
                     <TableCell>{ticket.userName}</TableCell>
@@ -514,6 +585,54 @@ const AdminGrievances = () => {
           </Table>
         </CardContent>
       </Card>
+
+      {/* Pagination */}
+      {totalPages > 1 && (
+        <div className="flex items-center justify-between mt-4">
+          <div className="text-sm text-muted-foreground">
+            Showing {(currentPage - 1) * ITEMS_PER_PAGE + 1} to {Math.min(currentPage * ITEMS_PER_PAGE, filteredTickets.length)} of {filteredTickets.length} tickets
+          </div>
+          <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => goToPage(currentPage - 1)}
+              disabled={currentPage === 1}
+              className="gap-1"
+            >
+              <ChevronLeft className="w-4 h-4" />
+              Previous
+            </Button>
+            <div className="flex items-center gap-1">
+              {getPageNumbers().map((page, index) => (
+                page === "..." ? (
+                  <span key={`ellipsis-${index}`} className="px-2 text-muted-foreground">...</span>
+                ) : (
+                  <Button
+                    key={page as number}
+                    variant={currentPage === page ? "default" : "outline"}
+                    size="sm"
+                    className="w-8 h-8 p-0"
+                    onClick={() => goToPage(page as number)}
+                  >
+                    {page}
+                  </Button>
+                )
+              ))}
+            </div>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => goToPage(currentPage + 1)}
+              disabled={currentPage === totalPages}
+              className="gap-1"
+            >
+              Next
+              <ChevronRight className="w-4 h-4" />
+            </Button>
+          </div>
+        </div>
+      )}
 
       {/* View Ticket Dialog */}
       <Dialog open={isViewOpen} onOpenChange={setIsViewOpen}>

@@ -125,7 +125,7 @@ export function Chatbot() {
       <button
         onClick={() => setIsOpen(!isOpen)}
         className={cn(
-          "fixed bottom-6 right-6 z-50 w-14 h-14 rounded-full shadow-lg flex items-center justify-center transition-all duration-300",
+          "fixed bottom-20 right-12 z-50 w-14 h-14 rounded-full shadow-lg flex items-center justify-center transition-all duration-300",
           "bg-primary hover:bg-primary/90 text-primary-foreground",
           isOpen && "scale-0"
         )}
@@ -136,7 +136,7 @@ export function Chatbot() {
       {/* Chat Window */}
       <div
         className={cn(
-          "fixed bottom-6 right-6 z-50 w-80 md:w-96 bg-card rounded-2xl shadow-2xl border border-border transition-all duration-300 overflow-hidden",
+          "fixed bottom-20 right-6 z-50 w-80 md:w-96 bg-card rounded-2xl shadow-2xl border border-border transition-all duration-300 overflow-hidden",
           isOpen ? "opacity-100 scale-100" : "opacity-0 scale-95 pointer-events-none"
         )}
       >
