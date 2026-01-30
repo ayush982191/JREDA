@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -71,10 +71,49 @@ const generateHourlyData = () => {
 const ScadaDetail = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const locationState = useLocation().state as { fromMap?: boolean; locationData?: any };
   const { getDeviceById } = useScada();
+  
+  // Use location data if coming from map, otherwise try to find device
   const device = getDeviceById(id || "");
+  const locationData = locationState?.locationData;
+  
+  // Create a virtual device from location data if available
+  const virtualDevice = locationData ? {
+    id: locationData.id,
+    name: locationData.name,
+    type: locationData.type as any,
+    status: locationData.status === "healthy" ? "online" : locationData.status === "warning" ? "maintenance" : "offline",
+    location: `${locationData.name}, ${locationData.district}`,
+    district: locationData.district,
+    latitude: locationData.details.latitude,
+    longitude: locationData.details.longitude,
+    capacity: parseFloat(locationData.capacity),
+    currentPower: parseFloat(locationData.output),
+    todayEnergy: parseFloat(locationData.output) * 6,
+    totalEnergy: parseFloat(locationData.capacity) * 1000,
+    lastSync: new Date().toISOString(),
+    beneficiaryName: locationData.details.owner || "N/A",
+    beneficiaryContact: "N/A",
+  } : null;
+  
+  const displayDevice = device || virtualDevice;
   const [refreshing, setRefreshing] = useState(false);
   const [chartData] = useState(generateHourlyData());
+  const isFromMap = locationData && !device;
+
+  const handleBack = () => {
+    // Check if we came from a map view
+    const referrer = document.referrer;
+    if (referrer.includes("/scada-map/")) {
+      const typeMatch = referrer.match(/\/scada-map\/([^/]+)/);
+      if (typeMatch && typeMatch[1]) {
+        navigate(`/scada-map/${typeMatch[1]}`);
+        return;
+      }
+    }
+    navigate("/scada-management");
+  };
 
   // Simulated live parameters
   const [liveParams, setLiveParams] = useState({
@@ -93,7 +132,7 @@ const ScadaDetail = () => {
   });
 
   useEffect(() => {
-    if (!device || device.status !== "online") return;
+    if (!displayDevice || displayDevice.status !== "online") return;
 
     const interval = setInterval(() => {
       setLiveParams((prev) => ({
@@ -113,24 +152,24 @@ const ScadaDetail = () => {
     }, 3000);
 
     return () => clearInterval(interval);
-  }, [device]);
+  }, [displayDevice]);
 
-  if (!device) {
+  if (!displayDevice) {
     return (
       <DashboardLayout>
         <div className="flex flex-col items-center justify-center h-96">
           <p className="text-muted-foreground mb-4">Device not found</p>
-          <Button onClick={() => navigate("/scada-monitoring")}>
+          <Button onClick={() => navigate("/scada-management")}>
             <ArrowLeft className="w-4 h-4 mr-2" />
-            Back to Monitoring
+            Back to Management
           </Button>
         </div>
       </DashboardLayout>
     );
   }
 
-  const typeInfo = typeConfig[device.type];
-  const statusInfo = statusConfig[device.status];
+  const typeInfo = typeConfig[displayDevice.type];
+  const statusInfo = statusConfig[displayDevice.status];
   const TypeIcon = typeInfo.icon;
   const StatusIcon = statusInfo.icon;
 
@@ -141,10 +180,10 @@ const ScadaDetail = () => {
         <Button
           variant="ghost"
           className="mb-4"
-          onClick={() => navigate("/scada-monitoring")}
+          onClick={handleBack}
         >
           <ArrowLeft className="w-4 h-4 mr-2" />
-          Back to Monitoring
+          Back
         </Button>
 
         <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
@@ -153,9 +192,9 @@ const ScadaDetail = () => {
               <TypeIcon className={`w-8 h-8 ${typeInfo.color}`} />
             </div>
             <div>
-              <h1 className="text-3xl font-bold text-foreground">{device.name}</h1>
+              <h1 className="text-3xl font-bold text-foreground">{displayDevice.name}</h1>
               <div className="flex items-center gap-4 mt-2">
-                <span className="text-muted-foreground font-mono">{device.id}</span>
+                <span className="text-muted-foreground font-mono">{displayDevice.id}</span>
                 <Badge className={`${statusInfo.bgColor} ${statusInfo.color}`}>
                   <StatusIcon className="w-3 h-3 mr-1" />
                   {statusInfo.label}
@@ -170,7 +209,7 @@ const ScadaDetail = () => {
             <div className="flex items-center gap-2 px-4 py-2 rounded-xl bg-card border border-border">
               <Clock className="w-4 h-4 text-muted-foreground" />
               <span className="text-sm">
-                Last sync: {new Date(device.lastSync).toLocaleTimeString()}
+                Last sync: {new Date(displayDevice.lastSync).toLocaleTimeString()}
               </span>
             </div>
             <Button
@@ -190,7 +229,7 @@ const ScadaDetail = () => {
         <Card className="bg-primary/5 border-primary/20">
           <CardContent className="p-4 text-center">
             <Zap className="w-6 h-6 text-primary mx-auto mb-2" />
-            <p className="text-2xl font-bold">{device.currentPower.toFixed(2)}</p>
+            <p className="text-2xl font-bold">{displayDevice.currentPower.toFixed(2)}</p>
             <p className="text-xs text-muted-foreground">Power (kW)</p>
           </CardContent>
         </Card>
@@ -211,7 +250,7 @@ const ScadaDetail = () => {
         <Card className="bg-success/5 border-success/20">
           <CardContent className="p-4 text-center">
             <Battery className="w-6 h-6 text-success mx-auto mb-2" />
-            <p className="text-2xl font-bold">{device.todayEnergy.toFixed(1)}</p>
+            <p className="text-2xl font-bold">{displayDevice.todayEnergy.toFixed(1)}</p>
             <p className="text-xs text-muted-foreground">Today (kWh)</p>
           </CardContent>
         </Card>
@@ -296,7 +335,7 @@ const ScadaDetail = () => {
             </Card>
 
             {/* Water Discharge (for Solar Pumps) */}
-            {device.type === "solar_pump" && (
+            {displayDevice.type === "solar_pump" && (
               <Card>
                 <CardHeader className="pb-3">
                   <CardTitle className="text-base flex items-center gap-2">
@@ -330,11 +369,11 @@ const ScadaDetail = () => {
               <CardContent className="space-y-3">
                 <div className="flex justify-between">
                   <span className="text-sm text-muted-foreground">Today's Generation</span>
-                  <span className="font-mono">{device.todayEnergy.toFixed(2)} kWh</span>
+                  <span className="font-mono">{displayDevice.todayEnergy.toFixed(2)} kWh</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-sm text-muted-foreground">Total Generation</span>
-                  <span className="font-mono">{(device.totalEnergy / 1000).toFixed(2)} MWh</span>
+                  <span className="font-mono">{(displayDevice.totalEnergy / 1000).toFixed(2)} MWh</span>
                 </div>
               </CardContent>
             </Card>
@@ -379,7 +418,7 @@ const ScadaDetail = () => {
                 <div className="space-y-1">
                   <span className="text-sm text-muted-foreground">Capacity Utilization</span>
                   <Progress
-                    value={(device.currentPower / device.capacity) * 100}
+                    value={(displayDevice.currentPower / displayDevice.capacity) * 100}
                     className="h-2"
                   />
                 </div>
@@ -455,16 +494,16 @@ const ScadaDetail = () => {
               <CardContent className="space-y-3">
                 <div className="flex justify-between">
                   <span className="text-sm text-muted-foreground">Address</span>
-                  <span>{device.location}</span>
+                  <span>{displayDevice.location}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-sm text-muted-foreground">District</span>
-                  <span>{device.district}</span>
+                  <span>{displayDevice.district}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-sm text-muted-foreground">Coordinates</span>
                   <span className="font-mono text-sm">
-                    {device.latitude.toFixed(4)}, {device.longitude.toFixed(4)}
+                    {displayDevice.latitude.toFixed(4)}, {displayDevice.longitude.toFixed(4)}
                   </span>
                 </div>
               </CardContent>
@@ -480,13 +519,13 @@ const ScadaDetail = () => {
               <CardContent className="space-y-3">
                 <div className="flex justify-between">
                   <span className="text-sm text-muted-foreground">Name</span>
-                  <span>{device.beneficiaryName}</span>
+                  <span>{displayDevice.beneficiaryName}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-sm text-muted-foreground">Contact</span>
                   <span className="flex items-center gap-1">
                     <Phone className="w-3 h-3" />
-                    {device.beneficiaryContact}
+                    {displayDevice.beneficiaryContact}
                   </span>
                 </div>
               </CardContent>
@@ -502,17 +541,17 @@ const ScadaDetail = () => {
               <CardContent className="space-y-3">
                 <div className="flex justify-between">
                   <span className="text-sm text-muted-foreground">IMEI</span>
-                  <span className="font-mono text-sm">{device.imei}</span>
+                  <span className="font-mono text-sm">{isFromMap ? "N/A" : displayDevice.imei}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-sm text-muted-foreground">Capacity</span>
-                  <span>{device.capacity} kW</span>
+                  <span>{displayDevice.capacity} kW</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-sm text-muted-foreground">Installation Date</span>
                   <span className="flex items-center gap-1">
                     <Calendar className="w-3 h-3" />
-                    {new Date(device.installationDate).toLocaleDateString("en-IN")}
+                    {isFromMap ? "N/A" : new Date(displayDevice.installationDate).toLocaleDateString("en-IN")}
                   </span>
                 </div>
               </CardContent>

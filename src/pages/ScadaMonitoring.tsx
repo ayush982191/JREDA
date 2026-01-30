@@ -27,6 +27,7 @@ import {
   Battery,
   Activity,
   RefreshCw,
+  Map,
 } from "lucide-react";
 import { useScada, ScadaType } from "@/context/ScadaContext";
 
@@ -108,6 +109,10 @@ const ScadaMonitoring = () => {
             </p>
           </div>
           <div className="flex items-center gap-3">
+            <Button variant="outline" onClick={() => navigate("/scada-management")}>
+              <Map className="w-4 h-4 mr-2" />
+              View Maps
+            </Button>
             <div className="flex items-center gap-2 px-4 py-2 rounded-xl bg-card border border-border">
               <Clock className="w-4 h-4 text-muted-foreground" />
               <span className="text-sm text-muted-foreground">

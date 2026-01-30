@@ -86,15 +86,23 @@ export function GrievanceProvider({ children }: { children: ReactNode }) {
         setIsLoading(true);
         let data = await fetchTicketsFromSheetDB();
         
-        // If no tickets exist, populate with dummy data
+        // Populate with dummy data if empty, otherwise add 100 more tickets
         if (data.length === 0) {
-          console.log("📝 No tickets found in SheetDB. Populating with 50 dummy tickets...");
+          console.log("📝 No tickets found in SheetDB. Populating with 113 dummy tickets...");
           
           // Add initial dummy tickets
           await createMultipleTicketsToSheetDB(dummyTicketsData);
           
-          // Generate and add 45 more tickets (total 50)
-          const moreTickets = generateMoreDummyTickets(45);
+          // Generate and add 100 more tickets (total 113)
+          const moreTickets = generateMoreDummyTickets(100);
+          await createMultipleTicketsToSheetDB(moreTickets);
+          
+          // Fetch again after populating
+          data = await fetchTicketsFromSheetDB();
+        } else {
+          // Add 100 more tickets to existing data
+          console.log(`📝 Found ${data.length} tickets. Adding 100 more...`);
+          const moreTickets = generateMoreDummyTickets(100);
           await createMultipleTicketsToSheetDB(moreTickets);
           
           // Fetch again after populating

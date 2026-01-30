@@ -37,11 +37,11 @@ export function Header({ sidebarCollapsed }: HeaderProps) {
       <div className="flex items-center justify-between h-full px-6">
         {/* Search */}
         <div className="relative w-full max-w-md">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+          {/* <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <Input
             placeholder={t("searchPlaceholder")}
             className="pl-10 bg-secondary/50 border-0 focus-visible:ring-1 focus-visible:ring-primary/30"
-          />
+          /> */}
         </div>
 
         {/* Right Actions */}

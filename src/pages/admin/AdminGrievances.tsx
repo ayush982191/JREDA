@@ -55,7 +55,7 @@ import {
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
-const districts = ["ranchi", "dhanbad", "bokaro", "jamshedpur", "hazaribagh", "giridih", "deoghar", "dumka"];
+const districts = ["ranchi", "dhanbad", "bokaro", "jamshedpur", "hazaribagh", "giridih", "deoghar", "dumka", "simdega", "palamu", "latehar", "gumla", "chaibasa"];
 
 const ITEMS_PER_PAGE = 10;
 

@@ -30,7 +30,7 @@ export function Sidebar() {
   const adminMenuItems = [
     { icon: LayoutDashboard, label: t("dashboard"), path: "/" },
     { icon: Zap, label: t("scadaMonitoring"), path: "/scada-monitoring" },
-    { icon: Database, label: t("scadaManagement"), path: "/scada-crud" },
+    { icon: Database, label: t("scadaManagement"), path: "/scada-management" },
     { icon: Ticket, label: t("grievances"), path: "/admin/grievances" },
     { icon: Users, label: t("userManagement"), path: "/user-management" },
     { icon: FileText, label: t("reports"), path: "/reports" },
@@ -62,9 +62,11 @@ export function Sidebar() {
       {/* Logo */}
       <div className="flex items-center gap-3 p-6 border-b border-sidebar-border">
         <div className="relative">
-          <div className="w-10 h-10 rounded-xl bg-sidebar-primary flex items-center justify-center animate-glow">
-            <Zap className="w-6 h-6 text-sidebar-primary-foreground" />
-          </div>
+          <img 
+            src="/JREDA.jpeg" 
+            alt="JREDA Logo" 
+            className="w-10 h-10 rounded-xl object-contain bg-white"
+          />
           <div className="absolute -bottom-1 -right-1 w-3 h-3 bg-success rounded-full border-2 border-sidebar animate-pulse" />
         </div>
         {!collapsed && (

@@ -176,6 +176,11 @@ export const translations: Translations = {
   giridih: { en: "Giridih", hi: "गिरिडीह" },
   deoghar: { en: "Deoghar", hi: "देवघर" },
   dumka: { en: "Dumka", hi: "दुमका" },
+  simdega: { en: "Simdega", hi: "सिमडेगा" },
+  palamu: { en: "Palamu", hi: "पलामू" },
+  latehar: { en: "Latehar", hi: "लातेहार" },
+  gumla: { en: "Gumla", hi: "गुमला" },
+  chaibasa: { en: "Chaibasa", hi: "चाईबासा" },
 
   // User Management
   userRoleManagement: { en: "User & Role Management", hi: "उपयोगकर्ता और भूमिका प्रबंधन" },
@@ -238,16 +243,6 @@ export const translations: Translations = {
   districtWiseStatus: { en: "District-wise Status", hi: "जिला-वार स्थिति" },
   uptime: { en: "Uptime", hi: "अपटाइम" },
   recentGrievances: { en: "Recent Grievances", hi: "हाल की शिकायतें" },
-  
-  // District Names
-  ranchi: { en: "Ranchi", hi: "रांची" },
-  hazaribagh: { en: "Hazaribagh", hi: "हजारीबाग" },
-  dhanbad: { en: "Dhanbad", hi: "धनबाद" },
-  bokaro: { en: "Bokaro", hi: "बोकारो" },
-  giridih: { en: "Giridih", hi: "गिरिडीह" },
-  deoghar: { en: "Deoghar", hi: "देवघर" },
-  jamshedpur: { en: "Jamshedpur", hi: "जमशेदपुर" },
-  dumka: { en: "Dumka", hi: "दुमका" },
   
   // Grievance Titles
   solarPumpNotFunctioning: { en: "Solar pump not functioning", hi: "सोलर पंप काम नहीं कर रहा है" },

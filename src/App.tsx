@@ -15,6 +15,8 @@ import Login from "./pages/Login";
 import ScadaMonitoring from "./pages/ScadaMonitoring";
 import ScadaDetail from "./pages/ScadaDetail";
 import ScadaCrud from "./pages/ScadaCrud";
+import ScadaMap from "./pages/ScadaMap";
+import ScadaManagement from "./pages/ScadaManagement";
 import UserManagement from "./pages/UserManagement";
 import Reports from "./pages/Reports";
 import Settings from "./pages/Settings";
@@ -95,6 +97,22 @@ function AppRoutes() {
           element={
             <ProtectedRoute adminOnly>
               <ScadaCrud />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/scada-management"
+          element={
+            <ProtectedRoute adminOnly>
+              <ScadaManagement />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/scada-map/:typeId"
+          element={
+            <ProtectedRoute adminOnly>
+              <ScadaMap />
             </ProtectedRoute>
           }
         />
